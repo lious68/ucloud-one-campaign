@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>预约管理 · UCloud Global</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/">UCloud Global</a>
+    <button id="logout" type="button" hidden>退出登录</button>
+  </header>
+  <main>
+    <section class="panel login" id="login" hidden>
+      <h1>预约管理</h1>
+      <form id="loginForm">
+        <label for="password">管理员密码</label>
+        <input id="password" type="password" required maxlength="512" autocomplete="current-password">
+        <button type="submit">登录</button>
+      </form>
+    </section>
+    <p id="message" role="status">正在加载…</p>
+    <section id="dashboard" hidden>
+      <h1>活动预约概览</h1>
+      <div class="metrics">
+        <div class="panel">总预约人数<strong id="total"></strong></div>
+        <div class="panel">今日新增<strong id="today"></strong></div>
+        <div class="panel">邮箱渠道<strong id="email"></strong></div>
+        <div class="panel">Google 渠道<strong id="google"></strong></div>
+      </div>
+      <section class="panel">
+        <div class="section-head">
+          <div><h2>每日新增</h2><p>香港时间（UTC+8）</p></div>
+          <select id="days" aria-label="统计范围">
+            <option value="7">近 7 天</option>
+            <option value="30" selected>近 30 天</option>
+            <option value="90">近 90 天</option>
+          </select>
+        </div>
+        <div id="chart" aria-hidden="true"></div>
+        <details>
+          <summary>查看每日数据</summary>
+          <table class="daily">
+            <thead><tr><th scope="col">日期</th><th scope="col">预约人数</th></tr></thead>
+            <tbody id="dailyRows"></tbody>
+          </table>
+        </details>
+      </section>
+      <section class="panel">
+        <div class="section-head">
+          <h2>预约明细</h2>
+          <a class="download" href="/api/admin/export.csv">导出 CSV</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">序号</th><th scope="col">邮箱</th><th scope="col">首次预约渠道</th><th scope="col">Google 验证</th><th scope="col">预约时间</th></tr></thead>
+            <tbody id="registrations"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="previous" type="button">上一页</button>
+          <span id="page"></span>
+          <button id="next" type="button">下一页</button>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

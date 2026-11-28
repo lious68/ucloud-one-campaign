@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$1 = 10亿 Token · 年终大促限量盲盒 — UCloud Global</title>
+<link rel="stylesheet" href="/campaign.css">
+</head>
+<body>
+
+<!-- 顶部大促条 -->
+<div class="topbar">
+  <div class="wrap">
+    <span class="pulse-dot"></span>
+    <span>年终大促 × 圣诞特惠 · <b>$1 抢 10 亿 Token</b> · 盲盒抽使用期限，最高 <b>1 年</b></span>
+    <span class="mono clock" id="topClock">00天 00:00:00</span>
+  </div>
+</div>
+
+<!-- 导航 -->
+<nav>
+  <div class="wrap">
+    <div class="logo"><span class="lg-mark">U</span>UCloud Global <em>· 年终大促</em></div>
+    <div class="nav-right">
+      <span class="nav-note">限量 <b class="mono" style="color:var(--red-2)">900</b> 个购买名额</span>
+      <button class="btn-breath sm" data-open-modal>免费预约 · 预约即可参与</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero 全屏 -->
+<header class="hero">
+  <canvas id="stars"></canvas>
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="wrap">
+    <div class="hero-tag"><i></i>FLASH SALE · 限量 900 份 · 售完即止</div>
+    <h1><span class="dollar">$1</span> 带走 <span class="token">10 亿 Token</span></h1>
+    <p class="hero-sub">一个 API Key 调用 <b>200+ 主流模型</b>，兼容 OpenAI 协议<br>
+      使用期限开盲盒：<span class="gold">最多 1 年</span> —— 抽到多少，就是多少！</p>
+
+    <!-- 倒计时 -->
+    <div class="count" id="count">
+      <div class="cell"><b id="cd">00</b><span>天 DAYS</span></div><div class="sep">:</div>
+      <div class="cell"><b id="ch">00</b><span>时 HRS</span></div><div class="sep">:</div>
+      <div class="cell"><b id="cm">00</b><span>分 MIN</span></div><div class="sep">:</div>
+      <div class="cell"><b id="cs">00</b><span>秒 SEC</span></div>
+    </div>
+    <div class="count-tip">距年终大促结束，逾期恢复原价</div>
+
+    <!-- 稀缺进度 -->
+    <div class="scarce">
+      <div class="s-row">
+        <span class="left">限量 <b>900</b> 个购买名额</span>
+        <span>已有 <b id="reservedNum">—</b> 人预约</span>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="hero-cta">
+      <button class="btn-breath" data-open-modal>免费预约 · 预约即可参与</button>
+    </div>
+    <div class="hero-mini">预约不收费 · 开放后按预约顺序抢名额 · <b>先预约 = 先上车</b></div>
+
+    <div class="trust">
+      <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>兼容 OpenAI 协议</span>
+      <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>200+ 主流模型</span>
+      <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Stripe / PayPal / 支付宝 / 微信</span>
+      <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>不自动续费</span>
+    </div>
+  </div>
+</header>
+
+<!-- 盲盒区 -->
+<section class="s-box">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="k">HOW IT WORKS</div>
+      <h2>三步参与 · 圣诞惊喜先试手气</h2>
+      <p>左边看懂活动流程，右边免费拆圣诞礼物 —— 手气好，<b>$1 用一年</b>。</p>
+    </div>
+    <div class="box-wrap">
+      <div class="flow">
+        <div class="flow-step">
+          <div class="fs-head"><span class="num">01</span><strong>免费注册预约 <small>现在</small></strong></div>
+          <p>填写邮箱或使用 Google 账户，完成活动预约。</p>
+        </div>
+        <div class="flow-step">
+          <div class="fs-head"><span class="num">02</span><strong>开售后，自主购买 <small>届时</small></strong></div>
+          <p>登录账户后支付 $1，购买 10 亿 Token。</p>
+          <p class="sale-time">开售时间：<span id="saleStart">以活动通知为准</span></p>
+        </div>
+        <div class="flow-step">
+          <div class="fs-head"><span class="num">03</span><strong>揭晓期限，激活使用 <small>购买后</small></strong></div>
+          <p>抽取使用期限，按正式活动规则激活。</p>
+        </div>
+        <p class="flow-note">✉ 完成注册预约后，开售前我们会第一时间发邮件提醒你回来参与活动，不怕错过。</p>
+      </div>
+      <div class="boxcard">
+        <div class="snow" id="snow"></div>
+        <div class="bh">
+          <h3>
+            <svg class="tree" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.2 5.2h-2L17 12h-2.4L19 18H5l4.4-6H7l3.8-4.8h-2L12 2z" fill="#2DD4A7"/><rect x="11" y="18" width="2" height="3" fill="#8A5A2B"/></svg>
+            圣诞礼物 · 免费试手气
+          </h3>
+          <span class="live2"><i></i>随机抽取</span>
+        </div>
+        <div class="boxstage">
+          <div class="boxgift" id="gift">
+            <div class="glow"></div>
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="bBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E33547"/><stop offset="1" stop-color="#9E1522"/></linearGradient>
+                <linearGradient id="bLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F05565"/><stop offset="1" stop-color="#C22430"/></linearGradient>
+                <linearGradient id="bGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E0A52A"/><stop offset="0.5" stop-color="#FFD873"/><stop offset="1" stop-color="#E0A52A"/></linearGradient>
+              </defs>
+              <g class="bodyshp">
+                <rect x="40" y="96" width="120" height="84" rx="6" fill="url(#bBody)"/>
+                <rect x="92" y="96" width="16" height="84" fill="url(#bGold)"/>
+                <rect x="40" y="96" width="120" height="10" fill="rgba(255,255,255,.14)"/>
+                <circle cx="58" cy="150" r="3.5" fill="rgba(255,255,255,.28)"/>
+                <circle cx="142" cy="150" r="3.5" fill="rgba(255,255,255,.28)"/>
+                <circle cx="75" cy="168" r="3.5" fill="rgba(255,255,255,.28)"/>
+                <circle cx="125" cy="168" r="3.5" fill="rgba(255,255,255,.28)"/>
+              </g>
+              <g class="lidgrp">
+                <rect x="32" y="74" width="136" height="28" rx="6" fill="url(#bLid)"/>
+                <rect x="32" y="74" width="136" height="9" rx="6" fill="rgba(255,255,255,.3)"/>
+                <rect x="92" y="74" width="16" height="28" fill="url(#bGold)"/>
+                <path d="M100 74 C82 62 62 50 60 66 C58 82 82 78 100 74 Z" fill="url(#bGold)"/>
+                <path d="M100 74 C118 62 138 50 140 66 C142 82 118 78 100 74 Z" fill="url(#bGold)"/>
+                <path d="M100 74 C90 64 84 56 88 68 C92 80 98 76 100 74 Z" fill="#FFE49A"/>
+                <path d="M100 74 C110 64 116 56 112 68 C108 80 102 76 100 74 Z" fill="#FFE49A"/>
+                <circle cx="100" cy="73" r="6.5" fill="#FFF0C4"/>
+                <path d="M100 70 C104 48 122 34 140 38 L136 46 C124 43 112 54 109 70 Z" fill="#E33547"/>
+                <circle cx="139" cy="40" r="7" fill="#FFFFFF"/>
+                <path d="M96 72 C98 66 102 62 108 61 L110 69 C106 70 103 72 101 75 Z" fill="#FFFFFF" opacity=".9"/>
+              </g>
+            </svg>
+          </div>
+          <div class="reveal" id="reveal">
+            <span class="rl">圣诞老人送你的期限是</span>
+            <span class="rv" id="revealVal">—</span>
+          </div>
+        </div>
+        <button class="drawbtn" id="drawBtn">抽10亿Token圣诞大礼（试玩）</button>
+        <div class="boxtip">试玩仅演示 · 正式期限以支付后服务端抽取为准 · 概率购买前公示</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 五折区 -->
+<section class="s-sale" id="sale">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="k">50% OFF · 限量开抢</div>
+      <h2>全场 5 折 · 热门场景组合</h2>
+      <p>原价官网可查，活动价立省一半 —— <b>每个组合限量供应，抢完恢复原价</b>。</p>
+    </div>
+    <div class="bgrid">
+      <!-- 组合 A -->
+      <div class="bundle">
+        <div class="limit-ribbon">限量 200 组</div>
+        <div class="top">
+          <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.6"/><rect x="7.5" y="9.5" width="9" height="5"/><path d="M9 3v2M15 3v2M9 19v2M15 19v2"/></svg></div>
+          <div><h4>GPU 训练套件</h4><p class="uc">“我有数据集，想训练 / 微调自己的模型。”</p></div>
+        </div>
+        <div class="pricelist">
+          <div class="pl-row"><span>GPU（RTX 40 24G）</span><span><span class="was">$5.90</span><span class="now">$2.95</span><span class="u"> /天起</span></span></div>
+          <div class="pl-row"><span>GPU（A800 80G）</span><span><span class="was">按需原价</span><span class="now">5 折</span></span></div>
+          <div class="pl-row"><span>云硬盘 UDisk（RSSD）</span><span><span class="was">$0.157</span><span class="now">$0.079</span><span class="u"> /GB·月</span></span></div>
+          <div class="pl-row"><span>弹性云主机 UHost</span><span><span class="was">$7.15</span><span class="now">$3.58</span><span class="u"> /月起</span></span></div>
+        </div>
+        <div class="bundle-total">
+          <div class="bt-l"><span>组合原价</span><span class="was-big">$5.90 /天起</span></div>
+          <div class="now-big">$2.95<span class="u"> /天起 · 5折</span></div>
+        </div>
+        <div class="stock">
+          <div class="st-row"><span>已抢 <b>176</b> / 200 组</span><span>仅剩 <b>24</b> 组</span></div>
+          <div class="st-bar"><i style="width:88%"></i></div>
+        </div>
+        <button class="go" data-open-modal>我要参与 · 锁定 5 折</button>
+      </div>
+
+      <!-- 组合 B -->
+      <div class="bundle">
+        <div class="limit-ribbon">限量 300 组</div>
+        <div class="top">
+          <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+          <div><h4>Agent 生产运行套件</h4><p class="uc">“Agent 已上线，需要独立稳定的运行环境。”</p></div>
+        </div>
+        <div class="pricelist">
+          <div class="pl-row"><span>Token 套餐（Agent 推理）</span><span><span class="was">$19.00</span><span class="now">$9.50</span><span class="u"> /月起</span></span></div>
+          <div class="pl-row"><span>GPU（RTX 40 24G）</span><span><span class="was">$5.90</span><span class="now">$2.95</span><span class="u"> /天起</span></span></div>
+          <div class="pl-row"><span>弹性云主机 UHost</span><span><span class="was">$7.15</span><span class="now">$3.58</span><span class="u"> /月起</span></span></div>
+          <div class="pl-row"><span>对象存储 US3</span><span><span class="was">按量原价</span><span class="now">5 折</span></span></div>
+        </div>
+        <div class="bundle-total">
+          <div class="bt-l"><span>组合原价</span><span class="was-big">$19.00 /月起</span></div>
+          <div class="now-big">$9.50<span class="u"> /月起 · 5折</span></div>
+        </div>
+        <div class="stock">
+          <div class="st-row"><span>已抢 <b>219</b> / 300 组</span><span>仅剩 <b>81</b> 组</span></div>
+          <div class="st-bar"><i style="width:73%"></i></div>
+        </div>
+        <button class="go" data-open-modal>我要参与 · 锁定 5 折</button>
+      </div>
+    </div>
+    <div class="s2-note">原价以 UCloud Global 官网公示为准 · 活动价为大促 5 折示例，实际以下单页为准 · 限量组数售完即恢复原价</div>
+  </div>
+</section>
+
+<!-- 预约区 -->
+<section class="s-res" id="reserve">
+  <div class="wrap">
+    <div class="resbox">
+      <h2>免费预约活动</h2>
+      <p class="rs">留下邮箱完成预约，开放抢购时<b>第一时间通知你</b><br>开售后按预约顺序释放购买名额</p>
+      <div class="res-actions">
+        <button class="btn-breath" data-open-modal>免费预约 · 预约即可参与</button>
+        <button class="share-btn" id="shareBtn">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          <span id="shareTxt">分享链接</span>
+        </button>
+      </div>
+      <div class="res-count">已有 <b class="mono" id="resCount">—</b> 人完成预约 · 限量 900 个购买名额</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 UCloud Global · 保留所有权利</div>
+    <div class="lk"><a href="https://www.ucloud-global.com/docs/agreement/ServicesAgreement">服务条款</a><a href="https://www.ucloud-global.com/docs/agreement/PrivacyPolicy">隐私政策</a><a href="mailto:overseasbusiness@ucloud.cn">联系我们</a></div>
+  </div>
+</footer>
+
+<!-- 吸底 CTA -->
+<div class="stickybar" id="stickybar">
+  <div class="wrap">
+    <div class="sb-left">
+      <span class="sb-price">$1</span>
+      <span class="sb-txt"><b>10 亿 Token · 限量盲盒</b><span class="sb-clock">距结束 <span class="mono" id="sbClock">00:00:00</span></span></span>
+    </div>
+    <button class="btn-breath sm" data-open-modal>免费预约 · 预约即可参与</button>
+  </div>
+</div>
+
+<!-- 预约弹窗 -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-mask" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="活动预约">
+    <button class="modal-x" data-close-modal aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+
+    <!-- 表单态 -->
+    <div id="mForm">
+      <div class="m-badge">FLASH SALE · 限量名额</div>
+      <h3>锁定你的 $1 参与资格</h3>
+      <p class="m-sub">注册完成预约，开放抢购时<b>第一时间通知你</b><br>名额按预约顺序释放，先到先得</p>
+      <form class="m-form" id="reserveForm" novalidate>
+        <label for="emailInput">邮箱地址</label>
+        <input class="m-input" type="email" id="emailInput" maxlength="254" placeholder="you@example.com" autocomplete="email">
+        <div class="m-err" id="emailErr" role="alert"></div>
+        <button class="m-submit" type="submit" id="submitBtn">免费预约 →</button>
+      </form>
+      <div class="m-or" id="googleDivider" hidden>或</div>
+      <button class="m-google" id="googleBtn" type="button" hidden><span class="g">G</span>使用 Google 账户一键预约</button>
+      <div class="m-fine">提交即表示同意<a href="https://www.ucloud-global.com/docs/agreement/ServicesAgreement">服务条款</a>与<a href="https://www.ucloud-global.com/docs/agreement/PrivacyPolicy">隐私政策</a> · 预约不收费，开放后可放弃参与</div>
+    </div>
+
+    <!-- 成功态 -->
+    <div class="m-success" id="mSuccess" hidden>
+      <div class="ok-wrap"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+      <h3>预约已登记</h3>
+      <p class="m-sub" id="successDetail">请留意活动通知。</p>
+      <p class="ok-tip">购买名额将在开售后按预约顺序释放。</p>
+      <button class="ok-btn" data-close-modal>知道了</button>
+    </div>
+  </div>
+</div>
+
+<script src="/campaign.js" defer></script>
+</body>
+</html>
