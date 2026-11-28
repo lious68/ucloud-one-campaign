@@ -1,4 +1,6 @@
 .git
 .env*
 data
-deploy
+node_modules
+deploy/*
+!deploy/migrate-sqlite.mjs

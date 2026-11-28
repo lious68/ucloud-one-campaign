@@ -6,7 +6,7 @@
 
 ## 本地运行
 
-需要 Node.js 22.13 或更新版本，无第三方运行时依赖。
+需要 Node.js 22.13 或更新版本和 MySQL 8.0。使用 `npm ci` 安装依赖。
 
 1. 将 `.env.example` 复制为 `.env`。
 2. 生成会话密钥，写入 `SESSION_SECRET`。
@@ -23,21 +23,21 @@
    unset ONE_ADMIN_PASSWORD
    ```
 
-4. 运行 `npm start`，访问 `http://localhost:3000`。
+4. 创建 MySQL 数据库并执行 `deploy/schema.sql`，将连接信息写入 `.env` 的 `MYSQL_*` 变量。运行 `npm start`，访问 `http://localhost:3000`。
 
 ## 香港云主机部署
 
-使用 UCloud CLI 在香港区（`hk`）配置 Ubuntu 24.04 UHost 和 EIP。HTTP/HTTPS 需开放 80/443，SSH 使用密钥。将此仓库的代码及单独的生产环境配置传到目标主机。在一台专用主机上执行以下命令，部署脚本会配置 Docker、Caddy、systemd 和每日 SQLite 备份。
+使用 UCloud CLI 在香港区（`hk`）配置 Ubuntu 24.04 UHost、EIP 和同可用区的 UDB MySQL 8.0。应用通过 VPC 内网连接 MySQL。HTTP/HTTPS 需开放 80/443，SSH 使用密钥。先在 MySQL 里执行 `deploy/schema.sql`，再给应用账号授予该库的 `SELECT, INSERT, UPDATE, DELETE` 权限。在主机创建权限为 `0600` 的 `/etc/ucloud-one-campaign/mysql-backup.cnf`，用 MySQL `[client]` 格式填写 `host`、`port`、`user`、`password`。将仓库代码和生产环境配置传到目标主机后运行以下命令。脚本配置 Docker、Caddy、systemd 和每日 MySQL 逻辑备份。
 
 ```bash
 sudo bash deploy/install.sh /path/to/app.env one.ucloud-global.com <EIP>
 ```
 
-生产环境配置以 `.env.example` 为参考，将 `PUBLIC_ORIGIN` 设为 `https://one.ucloud-global.com`，`LISTEN_HOST` 设为 `0.0.0.0`，`DB_PATH` 设为 `/data/campaign.sqlite`，并设置 `TRUST_PROXY=1`。应用端口仅绑定主机的回环地址，Caddy 写入真实客户端 IP。
+生产环境配置以 `.env.example` 为参考，将 `PUBLIC_ORIGIN` 设为 `https://one.ucloud-global.com`，`LISTEN_HOST` 设为 `0.0.0.0`，设置 `MYSQL_*` 连接变量和 `TRUST_PROXY=1`。应用端口仅绑定主机的回环地址，Caddy 写入真实客户端 IP。
 
 给 `one.ucloud-global.com` 添加指向 EIP 的 A 记录后，Caddy 会申请并续期 HTTPS 证书。域名切换前可以将 `CAMPAIGN_IP` 设为 EIP，Caddy 会为该 IP 申请并续期短期公信证书，提供邮箱预约和后台访问。Google OAuth 使用正式域名。留空时，公网 IP 仅提供 HTTP 页面预览和公开人数。
 
-应用配置位于 `/etc/ucloud-one-campaign/app.env`。修改配置后运行 `sudo systemctl restart ucloud-one-campaign`。数据库位于 `/var/lib/ucloud-one-campaign/data/campaign.sqlite`，每日备份保留在同机 `/var/lib/ucloud-one-campaign/backups/`，约 14 天。部署更新保留数据目录。复制 SQLite 数据库时使用在线备份文件，或先停止服务。
+应用配置位于 `/etc/ucloud-one-campaign/app.env`。修改配置后运行 `sudo systemctl restart ucloud-one-campaign`。UDB 提供每日云备份，活动主机另存一份每日压缩 SQL 备份至 `/var/lib/ucloud-one-campaign/backups/`，约 14 天。旧 SQLite 数据迁移时先停写并生成一致性快照，再在应用镜像中运行 `node migrate-sqlite.mjs /path/to/snapshot.sqlite`，导入并校验两张表。
 
 ## 启用 Google 预约
 

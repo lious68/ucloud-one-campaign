@@ -3,7 +3,10 @@ import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'no
 import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
 import { promisify } from 'node:util';
-import { openDatabase, normalizeEmail, register, statistics, total } from './database.mjs';
+import {
+  openDatabase, normalizeEmail, register, statistics, total, registrationPage, exportRegistrations,
+  createAdminSession, hasAdminSession, removeAdminSession
+} from './database.mjs';
 import { startGoogle, finishGoogle } from './google.mjs';
 
 process.umask(0o077);
@@ -27,7 +30,7 @@ if ((!secure && !localOrigins.has(origin)) || (launchIp && (!secure || !ipOrigin
   throw new Error('Invalid public origin, session secret, campaign dates, or authentication configuration');
 }
 
-const db = openDatabase(env.DB_PATH || 'data/campaign.sqlite');
+const db = await openDatabase(env);
 const derive = promisify(scrypt);
 const sessionName = secure ? '__Host-one_admin' : 'one_admin';
 const oauthName = secure ? '__Host-one_oauth' : 'one_oauth';
@@ -155,12 +158,12 @@ async function handle(req, res) {
     return res.end(get ? contents : undefined);
   }
   if (get && pathname === '/healthz') {
-    db.prepare('SELECT 1').get();
+    await db.query('SELECT 1');
     return reply(res, 200, { ok: true });
   }
   if (get && pathname === '/api/campaign') {
     return reply(res, 200, {
-      total: total(db), googleEnabled: googleAvailable, closed: Date.now() >= +endAt,
+      total: await total(db), googleEnabled: googleAvailable, closed: Date.now() >= +endAt,
       endAt, saleAt
     });
   }
@@ -170,8 +173,8 @@ async function handle(req, res) {
     if (Date.now() >= +endAt) return reply(res, 409, { error: 'closed' });
     const email = normalizeEmail(input?.email);
     if (!email) return reply(res, 400, { error: 'invalid_email' });
-    register(db, email);
-    return reply(res, 200, { ok: true, total: total(db) });
+    await register(db, email);
+    return reply(res, 200, { ok: true, total: await total(db) });
   }
 
   if (post && pathname === '/auth/google/start') {
@@ -194,7 +197,7 @@ async function handle(req, res) {
         clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET, callback, code, state
       });
       if (Date.now() >= +endAt) return googleResult(res, 'closed');
-      register(db, email, subject);
+      await register(db, email, subject);
       return googleResult(res, 'success');
     } catch {
       console.error('Google reservation could not be completed');
@@ -219,32 +222,25 @@ async function handle(req, res) {
     if (!equal(actual, expected)) return reply(res, 401, { error: 'invalid_credentials' });
     const token = randomBytes(32).toString('base64url');
     const age = 8 * 3600;
-    db.prepare('DELETE FROM admin_sessions WHERE expires_at <= ? OR token_hash = ?')
-      .run(Date.now(), hash(cookieValue(req, sessionName)));
-    db.prepare('INSERT INTO admin_sessions VALUES (?, ?)').run(hash(token), Date.now() + age * 1000);
+    await createAdminSession(db, hash(cookieValue(req, sessionName)), hash(token), Date.now() + age * 1000);
     cookie(res, sessionName, token, age);
     return reply(res, 200, { ok: true });
   }
   if (pathname.startsWith('/api/admin/')) {
     const tokenHash = hash(cookieValue(req, sessionName));
-    if (!adminHash || !db.prepare('SELECT 1 FROM admin_sessions WHERE token_hash = ? AND expires_at > ?')
-      .get(tokenHash, Date.now())) return reply(res, 401, { error: 'unauthorized' });
+    if (!adminHash || !await hasAdminSession(db, tokenHash)) return reply(res, 401, { error: 'unauthorized' });
     if (post && pathname === '/api/admin/logout') {
-      db.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').run(tokenHash);
+      await removeAdminSession(db, tokenHash);
       cookie(res, sessionName, '', 0);
       return reply(res, 200, { ok: true });
     }
     if (get && pathname === '/api/admin/stats') {
-      return reply(res, 200, statistics(db, pageNumber(searchParams.get('days'), 30, 1, 90)));
+      return reply(res, 200, await statistics(db, pageNumber(searchParams.get('days'), 30, 1, 90)));
     }
     if (get && pathname === '/api/admin/registrations') {
       const perPage = 25;
       const page = pageNumber(searchParams.get('page'), 1, 1, 1_000_000);
-      const count = total(db);
-      const rows = db.prepare(`SELECT id, email, source, created_at AS createdAt,
-        google_subject IS NOT NULL AS googleVerified FROM registrations ORDER BY id DESC LIMIT ? OFFSET ?`)
-        .all(perPage, (page - 1) * perPage);
-      return reply(res, 200, { rows, page, perPage, total: count });
+      return reply(res, 200, await registrationPage(db, page, perPage));
     }
     if (get && pathname === '/api/admin/export.csv') {
       res.writeHead(200, {
@@ -252,9 +248,8 @@ async function handle(req, res) {
         'Content-Disposition': 'attachment; filename="ucloud-one-registrations.csv"'
       });
       res.write('\uFEFFid,email,source,google_verified,created_at_utc\r\n');
-      const rows = db.prepare(`SELECT id, email, source, google_subject IS NOT NULL AS verified,
-        created_at AS createdAt FROM registrations ORDER BY id`).iterate();
-      for (const row of rows) {
+      for await (const row of exportRegistrations(db)) {
+        if (res.destroyed) return;
         if (!res.write([row.id, row.email, row.source, row.verified, new Date(row.createdAt).toISOString()]
           .map(csvCell).join(',') + '\r\n')) {
           const drained = await new Promise(resolve => {
@@ -288,5 +283,7 @@ server.listen(Number(env.PORT || 3000), env.LISTEN_HOST || '127.0.0.1', () => {
   console.log(`Listening for ${origin}`);
 });
 for (const signal of ['SIGTERM', 'SIGINT']) {
-  process.once(signal, () => server.close(() => db.close()));
+  process.once(signal, () => server.close(() => {
+    db.end().catch(() => { process.exitCode = 1; });
+  }));
 }

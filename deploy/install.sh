@@ -23,14 +23,14 @@ if [[ -n $site_ip && $site_ip != "$public_ip" ]]; then
 fi
 caddy_image=caddy:2.11-alpine
 
-if ! command -v docker >/dev/null || ! command -v sqlite3 >/dev/null; then
+if ! command -v docker >/dev/null || ! command -v mysqldump >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   apt-get -o Acquire::Retries=3 update
-  apt-get -o Acquire::Retries=3 install -y docker.io sqlite3
+  apt-get -o Acquire::Retries=3 install -y docker.io mysql-client-8.0
 fi
 systemctl enable --now docker
 install -d -m 0700 "$config_dir" "$state_dir" "$state_dir/backups" "$state_dir/caddy-data" "$state_dir/caddy-config"
-install -d -m 0700 -o 1000 -g 1000 "$state_dir/data"
+test -s "$config_dir/mysql-backup.cnf"
 docker build --pull -t ucloud-one-campaign:current "$source_dir"
 docker pull "$caddy_image"
 install -m 0600 "$env_file" "$config_dir/app.env"
@@ -47,7 +47,7 @@ Restart=always
 RestartSec=4s
 TimeoutStopSec=35s
 ExecStartPre=-/usr/bin/docker rm -f ucloud-one-campaign
-ExecStart=/usr/bin/docker run --rm --name ucloud-one-campaign --publish 127.0.0.1:3000:3000 --env-file /etc/ucloud-one-campaign/app.env --mount type=bind,source=/var/lib/ucloud-one-campaign/data,target=/data --read-only --cap-drop ALL --security-opt no-new-privileges ucloud-one-campaign:current
+ExecStart=/usr/bin/docker run --rm --name ucloud-one-campaign --publish 127.0.0.1:3000:3000 --env-file /etc/ucloud-one-campaign/app.env --read-only --cap-drop ALL --security-opt no-new-privileges ucloud-one-campaign:current
 ExecStop=/usr/bin/docker stop -t 20 ucloud-one-campaign
 
 [Install]
@@ -57,7 +57,7 @@ UNIT
 cat >/etc/systemd/system/ucloud-one-campaign-backup.service <<'UNIT'
 [Unit]
 Description=Back up the UCloud Global campaign database
-ConditionPathExists=/var/lib/ucloud-one-campaign/data/campaign.sqlite
+ConditionPathExists=/etc/ucloud-one-campaign/mysql-backup.cnf
 
 [Service]
 Type=oneshot
@@ -154,4 +154,4 @@ if systemctl is-active --quiet caddy.service; then
   systemctl disable --now caddy.service
 fi
 systemctl restart ucloud-one-campaign-edge
-curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/healthz
+curl --fail --silent --show-error --max-time 3 --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:3000/healthz
