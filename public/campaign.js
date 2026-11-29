@@ -1,4 +1,7 @@
 (function(){
+  var smallScreen = matchMedia('(max-width:760px), (max-height:480px) and (pointer:coarse)');
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
   /* ===== 星空粒子 ===== */
   var cv = document.getElementById('stars'), ctx = cv.getContext('2d');
   var W, H, pts = [];
@@ -20,7 +23,7 @@
     }
     requestAnimationFrame(draw);
   }
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(ctx && !smallScreen.matches && !reducedMotion.matches){
     resize(); window.addEventListener('resize', resize); requestAnimationFrame(draw);
   }
 
@@ -141,27 +144,60 @@
   var emailErr = document.getElementById('emailErr');
   var submitBtn = document.getElementById('submitBtn');
   var successDetail = document.getElementById('successDetail');
+  var modalCard = modal.querySelector('.modal-card');
   var submitting = false;
   var lastFocus = null;
+  var lockedScroll = null;
 
-  function openModal(){
-    lastFocus = document.activeElement;
+  function fitModalToViewport(){
+    var viewport = window.visualViewport;
+    if(!viewport || !smallScreen.matches || !modal.classList.contains('on')) return;
+    modal.style.setProperty('--modal-viewport-height', viewport.height + 'px');
+    modal.style.setProperty('--modal-viewport-top', viewport.offsetTop + 'px');
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', fitModalToViewport);
+    window.visualViewport.addEventListener('scroll', fitModalToViewport);
+  }
+
+  function openModal(trigger){
+    lastFocus = trigger || document.activeElement;
     mForm.hidden = false; mSuccess.hidden = true; mSuccess.classList.remove('on');
     emailErr.textContent = ''; emailInput.classList.remove('bad');
     submitBtn.disabled = submitting || campaignClosed;
     submitBtn.textContent = submitting ? '提交中…' : '免费预约 →';
     if(campaignClosed) emailErr.textContent = '预约已结束。';
+    if(smallScreen.matches){
+      lockedScroll = window.scrollY;
+      document.body.style.setProperty('--modal-page-offset', -lockedScroll + 'px');
+    }
+    document.body.classList.add('modal-open');
     modal.classList.add('on'); modal.setAttribute('aria-hidden','false');
-    document.body.style.overflow = 'hidden';
-    emailInput.focus();
+    modalCard.scrollTop = 0;
+    fitModalToViewport();
+    var focusTarget = smallScreen.matches ? modalCard : emailInput;
+    focusTarget.focus({ preventScroll:true });
+    if(document.activeElement !== focusTarget){
+      requestAnimationFrame(function(){
+        if(modal.classList.contains('on') && !modalCard.contains(document.activeElement)){
+          focusTarget.focus({ preventScroll:true });
+        }
+      });
+    }
   }
   function closeModal(){
     modal.classList.remove('on'); modal.setAttribute('aria-hidden','true');
-    document.body.style.overflow = '';
-    if(lastFocus && lastFocus.focus){ try{ lastFocus.focus(); }catch(e){} }
+    document.body.classList.remove('modal-open');
+    if(lockedScroll !== null){
+      document.body.style.removeProperty('--modal-page-offset');
+      window.scrollTo({ top:lockedScroll, behavior:'instant' });
+      lockedScroll = null;
+    }
+    if(lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll:true });
+    onScroll();
   }
   document.querySelectorAll('[data-open-modal]').forEach(function(el){
-    el.addEventListener('click', function(e){ e.preventDefault(); openModal(); });
+    el.addEventListener('click', function(e){ e.preventDefault(); openModal(el); });
   });
   document.querySelectorAll('[data-close-modal]').forEach(function(el){
     el.addEventListener('click', closeModal);
@@ -174,7 +210,7 @@
       return !el.disabled && el.getClientRects().length > 0;
     });
     var first = active[0], last = active.at(-1);
-    if(e.shiftKey && document.activeElement === first){
+    if(e.shiftKey && (document.activeElement === first || document.activeElement === modalCard)){
       e.preventDefault();
       last.focus();
     } else if(!e.shiftKey && document.activeElement === last){
@@ -188,7 +224,8 @@
     successDetail.textContent = email ? '通知邮箱：' + email : '请留意 Google 账户邮箱的活动通知。';
     mSuccess.hidden = false;
     mSuccess.classList.add('on');
-    mSuccess.querySelector('button').focus();
+    modalCard.scrollTop = 0;
+    mSuccess.querySelector('button').focus({ preventScroll:true });
   }
 
   document.getElementById('reserveForm').addEventListener('submit', async function(e){
@@ -279,8 +316,9 @@
 
   /* ===== 圣诞飘雪 ===== */
   var snowBox = document.getElementById('snow');
-  if(snowBox){
-    for(var i=0;i<22;i++){
+  if(snowBox && !reducedMotion.matches){
+    var flakes = smallScreen.matches ? 9 : 22;
+    for(var i=0;i<flakes;i++){
       var f = document.createElement('i');
       var size = 2 + Math.random()*3.5;
       f.style.width = size + 'px'; f.style.height = size + 'px';
@@ -322,16 +360,17 @@
   /* ===== 吸底条 ===== */
   var stickybar = document.getElementById('stickybar');
   var reserveSec = document.getElementById('reserve');
+  var heroCta = document.querySelector('.hero-cta');
   function onScroll(){
+    if(modal.classList.contains('on')) return;
     var y = window.pageYOffset || document.documentElement.scrollTop;
-    var nearBottom = false;
-    if(reserveSec){
-      var rect = reserveSec.getBoundingClientRect();
-      nearBottom = rect.top < window.innerHeight * 0.94;
-    }
-    if(y > 480 && !nearBottom){ stickybar.classList.add('show'); }
-    else { stickybar.classList.remove('show'); }
+    var pastCta = smallScreen.matches ? heroCta.getBoundingClientRect().bottom <= 0 : y > 480;
+    var nearBottom = reserveSec.getBoundingClientRect().top < window.innerHeight * 0.94;
+    var show = pastCta && !nearBottom && !campaignClosed;
+    stickybar.classList.toggle('show', show);
+    stickybar.inert = !show;
   }
   window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('resize', onScroll, { passive:true });
   onScroll();
 })();

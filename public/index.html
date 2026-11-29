@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>$1 = 10亿 Token · 年终大促限量盲盒 — UCloud Global</title>
 <link rel="stylesheet" href="/campaign.css">
 </head>
@@ -12,7 +12,7 @@
 <div class="topbar">
   <div class="wrap">
     <span class="pulse-dot"></span>
-    <span>年终大促 × 圣诞特惠 · <b>$1 抢 10 亿 Token</b> · 盲盒抽使用期限，最高 <b>1 年</b></span>
+    <span>年终大促<span class="topbar-detail"> × 圣诞特惠</span> · <b>$1 抢 10 亿 Token</b><span class="topbar-detail"> · 盲盒抽使用期限，最高 <b>1 年</b></span></span>
     <span class="mono clock" id="topClock">00天 00:00:00</span>
   </div>
 </div>
@@ -23,7 +23,7 @@
     <div class="logo"><span class="lg-mark">U</span>UCloud Global <em>· 年终大促</em></div>
     <div class="nav-right">
       <span class="nav-note">限量 <b class="mono" style="color:var(--red-2)">900</b> 个购买名额</span>
-      <button class="btn-breath sm" data-open-modal>免费预约 · 预约即可参与</button>
+      <button class="btn-breath sm" data-open-modal>免费预约<span class="cta-extra"> · 预约即可参与</span></button>
     </div>
   </div>
 </nav>
@@ -58,7 +58,7 @@
 
     <!-- CTA -->
     <div class="hero-cta">
-      <button class="btn-breath" data-open-modal>免费预约 · 预约即可参与</button>
+      <button class="btn-breath" data-open-modal>免费预约<span class="cta-extra"> · 预约即可参与</span></button>
     </div>
     <div class="hero-mini">预约不收费 · 开放后按预约顺序抢名额 · <b>先预约 = 先上车</b></div>
 
@@ -218,7 +218,7 @@
       <h2>免费预约活动</h2>
       <p class="rs">留下邮箱完成预约，开放抢购时<b>第一时间通知你</b><br>开售后按预约顺序释放购买名额</p>
       <div class="res-actions">
-        <button class="btn-breath" data-open-modal>免费预约 · 预约即可参与</button>
+        <button class="btn-breath" data-open-modal>免费预约<span class="cta-extra"> · 预约即可参与</span></button>
         <button class="share-btn" id="shareBtn">
           <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
           <span id="shareTxt">分享链接</span>
@@ -237,20 +237,20 @@
 </footer>
 
 <!-- 吸底 CTA -->
-<div class="stickybar" id="stickybar">
+<div class="stickybar" id="stickybar" inert>
   <div class="wrap">
     <div class="sb-left">
       <span class="sb-price">$1</span>
       <span class="sb-txt"><b>10 亿 Token · 限量盲盒</b><span class="sb-clock">距结束 <span class="mono" id="sbClock">00:00:00</span></span></span>
     </div>
-    <button class="btn-breath sm" data-open-modal>免费预约 · 预约即可参与</button>
+    <button class="btn-breath sm" data-open-modal>免费预约<span class="cta-extra"> · 预约即可参与</span></button>
   </div>
 </div>
 
 <!-- 预约弹窗 -->
 <div class="modal" id="modal" aria-hidden="true">
   <div class="modal-mask" data-close-modal></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-label="活动预约">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="活动预约" tabindex="-1">
     <button class="modal-x" data-close-modal aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
 
     <!-- 表单态 -->
@@ -260,7 +260,7 @@
       <p class="m-sub">注册完成预约，开放抢购时<b>第一时间通知你</b><br>名额按预约顺序释放，先到先得</p>
       <form class="m-form" id="reserveForm" novalidate>
         <label for="emailInput">邮箱地址</label>
-        <input class="m-input" type="email" id="emailInput" maxlength="254" placeholder="you@example.com" autocomplete="email">
+        <input class="m-input" type="email" id="emailInput" maxlength="254" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-describedby="emailErr">
         <div class="m-err" id="emailErr" role="alert"></div>
         <button class="m-submit" type="submit" id="submitBtn">免费预约 →</button>
       </form>
